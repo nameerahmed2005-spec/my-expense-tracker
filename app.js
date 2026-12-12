@@ -66,7 +66,11 @@ const historySearchStatus = document.getElementById("historySearchStatus");
 const monthExpansion = new Map();
 let filteringHistory = false;
 let signedInUserId = null;
-let displayedBudgetKey = null;
+const settingsKey = "__settings";
+let accountSettings = {};
+let browserSettings = { budgets: {}, walletOpenings: {} };
+let importingSettings = false;
+let displayedBudgetMonth = null;
 let savedBudget = null;
 let walletOpenings = new Map();
 let renderedDate;
@@ -103,11 +107,14 @@ function listenToHistory() {
     updateHistoryStatus();
     const onValue = snapshot => {
         if (expensesListener !== onValue) return;
-        expenses = snapshot.val() || {};
+        const { [settingsKey]: settings, ...transactions } = snapshot.val() || {};
+        accountSettings = settings || {};
+        expenses = transactions;
         historyState = "ready";
         refreshCategories();
         renderExpenses();
         updateHistoryStatus();
+        importBrowserSettings();
     };
     expensesListener = onValue;
     ref.on("value", onValue, error => {
@@ -127,6 +134,7 @@ db.ref(".info/connected").on("value", snapshot => {
         updateHistoryStatus();
         if (!databaseConnected && activeFormSave) releaseSavedForm();
         if (pendingSaves.size) updateSaveStatus();
+        if (databaseConnected) importBrowserSettings();
     }
 });
 
@@ -200,7 +208,12 @@ auth.onAuthStateChanged((user) => {
     expensesListener = null;
     expenses = {};
     signedInUserId = user?.uid ?? null;
-    loadWalletOpenings();
+    accountSettings = {};
+    importingSettings = false;
+    browserSettings = loadBrowserSettings();
+    walletOpenings = new Map();
+    walletForm.reset();
+    walletStatus.textContent = "";
     assigningWallet = false;
     bulkWalletForm.reset();
     bulkWalletMonth.value = getLogicalDate().slice(0, 7);
@@ -209,7 +222,7 @@ auth.onAuthStateChanged((user) => {
     bulkWalletStatus.textContent = "";
     editingID = null;
     loadCategories(user?.uid);
-    displayedBudgetKey = null;
+    displayedBudgetMonth = null;
     savedBudget = null;
     fillBudgetFields();
     budgetStatus.textContent = "";
@@ -697,15 +710,86 @@ function isUnassignedWallet(entry) {
     return entry && entry.type !== "Wallet transfer" && entry.type !== "Debt" && !normalizeWallet(entry.wallet);
 }
 
-function loadWalletOpenings() {
-    walletOpenings = new Map();
-    walletForm.reset();
-    walletStatus.textContent = "";
-    if (!signedInUserId) return;
+function walletSettingKey(name) {
+    return Array.from(new TextEncoder().encode(normalizeWallet(name).toLowerCase()), byte =>
+        byte.toString(16).padStart(2, "0")).join("");
+}
+
+function normalizeBudget(value) {
+    const amount = typeof value === "number" ? value : value?.amount;
+    const settings = {
+        amount: Number.isFinite(amount) && amount > 0 ? amount : null,
+        carryover: Number.isFinite(value?.carryover) ? value.carryover : 0,
+        otherPayments: Number.isFinite(value?.otherPayments) ? value.otherPayments : 0
+    };
+    return settings.amount || settings.carryover || settings.otherPayments ? settings : null;
+}
+
+function loadBrowserSettings() {
+    const budgets = {};
+    const walletOpenings = {};
+    const settings = { budgets, walletOpenings };
+    if (!signedInUserId) return settings;
+    const budgetPrefix = `expense-tracker:budget:${signedInUserId}:`;
     try {
-        walletOpenings = new Map(JSON.parse(localStorage.getItem(`expense-tracker:wallets:${signedInUserId}`)) ?? []);
+        const openings = JSON.parse(localStorage.getItem(`expense-tracker:wallets:${signedInUserId}`)) ?? [];
+        for (const [, opening] of openings) {
+            const name = normalizeWallet(opening.name);
+            if (name && Number.isFinite(opening.amount)) walletOpenings[walletSettingKey(name)] = { name, amount: opening.amount };
+        }
+        for (let index = 0; index < localStorage.length; index++) {
+            const key = localStorage.key(index);
+            if (!key?.startsWith(budgetPrefix)) continue;
+            const month = key.slice(budgetPrefix.length);
+            if (!/^\d{4}-\d{2}$/.test(month)) continue;
+            const budget = normalizeBudget(JSON.parse(localStorage.getItem(key)));
+            if (budget) budgets[month] = budget;
+        }
     } catch {
-        walletStatus.textContent = "Couldn’t load opening balances from this browser.";
+        console.warn("Couldn’t import all settings from this browser.");
+    }
+    return settings;
+}
+
+async function importBrowserSettings() {
+    const ref = expensesRef;
+    if (!ref || historyState !== "ready" || databaseConnected !== true || importingSettings) return;
+    const groups = Object.entries(browserSettings);
+    if (!groups.some(([group, values]) => Object.keys(values).some(key => !Object.hasOwn(accountSettings[group] || {}, key)))) return;
+
+    importingSettings = true;
+    try {
+        await ref.child(settingsKey).transaction(current => {
+            const next = { ...current };
+            let changed = false;
+            for (const [group, values] of groups) {
+                const missing = Object.entries(values).filter(([key]) => !Object.hasOwn(next[group] || {}, key));
+                if (!missing.length) continue;
+                next[group] = { ...next[group], ...Object.fromEntries(missing) };
+                changed = true;
+            }
+            if (changed) return next;
+        }, undefined, false);
+    } catch {
+        if (expensesRef === ref) {
+            budgetStatus.textContent = walletStatus.textContent = "Couldn’t sync settings saved in this browser.";
+        }
+    }
+}
+
+async function saveAccountSetting(path, value, status, success) {
+    const ref = expensesRef;
+    if (!ref) return;
+    if (historyState !== "ready" || databaseConnected !== true) {
+        status.textContent = "Reconnect to save this setting to your account.";
+        return;
+    }
+    status.textContent = "Saving to your account…";
+    try {
+        await ref.child(settingsKey).child(path).set(value);
+        if (expensesRef === ref) status.textContent = success;
+    } catch {
+        if (expensesRef === ref) status.textContent = "Couldn’t sync this change. Try saving again.";
     }
 }
 
@@ -744,6 +828,13 @@ function calculateWalletBalances(records, today) {
 }
 
 function renderWallets(today) {
+    const selectedWallet = normalizeWallet(walletName.value).toLowerCase();
+    const previousOpening = walletOpenings.get(selectedWallet)?.amount;
+    walletOpenings = new Map(Object.values({ ...browserSettings.walletOpenings, ...accountSettings.walletOpenings })
+        .map(opening => [normalizeWallet(opening.name).toLowerCase(), opening]));
+    if (walletOpening.value === String(previousOpening ?? "")) {
+        walletOpening.value = walletOpenings.get(selectedWallet)?.amount ?? "";
+    }
     const { balances, unassigned } = calculateWalletBalances(Object.values(expenses), today);
     const wallets = Array.from(balances.values()).sort((a, b) => a.name.localeCompare(b.name));
     walletOptions.replaceChildren(...wallets.map(({ name }) => new Option(name, name)));
@@ -911,16 +1002,7 @@ walletForm.addEventListener("submit", event => {
         walletStatus.textContent = "Enter a wallet name and opening balance.";
         return;
     }
-    const updated = new Map(walletOpenings).set(name.toLowerCase(), { name, amount });
-    try {
-        localStorage.setItem(`expense-tracker:wallets:${signedInUserId}`, JSON.stringify(Array.from(updated)));
-    } catch {
-        walletStatus.textContent = "Couldn’t save the opening balance in this browser.";
-        return;
-    }
-    walletOpenings = updated;
-    walletStatus.textContent = "Opening balance saved in this browser.";
-    renderWallets(getLogicalDate());
+    return saveAccountSetting(`walletOpenings/${walletSettingKey(name)}`, { name, amount }, walletStatus, "Opening balance synced to your account.");
 });
 
 function emptyCashTotals() {
@@ -948,25 +1030,14 @@ function renderBudget(today, totals) {
     if (!signedInUserId) return;
 
     const month = today.slice(0, 7);
-    const key = `expense-tracker:budget:${signedInUserId}:${month}`;
-    if (displayedBudgetKey !== key) {
-        displayedBudgetKey = key;
+    const monthChanged = displayedBudgetMonth !== month;
+    if (monthChanged) {
+        displayedBudgetMonth = month;
         budgetStatus.textContent = "";
-        try {
-            const stored = JSON.parse(localStorage.getItem(key));
-            const amount = typeof stored === "number" ? stored : stored?.amount;
-            const carryover = stored?.carryover;
-            const otherPayments = stored?.otherPayments;
-            const settings = {
-                amount: Number.isFinite(amount) && amount > 0 ? amount : null,
-                carryover: Number.isFinite(carryover) ? carryover : 0,
-                otherPayments: Number.isFinite(otherPayments) ? otherPayments : 0
-            };
-            savedBudget = settings.amount || settings.carryover || settings.otherPayments ? settings : null;
-        } catch {
-            savedBudget = null;
-            budgetStatus.textContent = "Couldn’t read the budget from this browser.";
-        }
+    }
+    const nextBudget = normalizeBudget(accountSettings.budgets?.[month] ?? browserSettings.budgets[month]);
+    if (monthChanged || JSON.stringify(savedBudget) !== JSON.stringify(nextBudget)) {
+        savedBudget = nextBudget;
         fillBudgetFields();
     }
 
@@ -996,23 +1067,14 @@ function renderBudget(today, totals) {
 }
 
 function storeBudget(value) {
-    if (!displayedBudgetKey) return;
-    if (!displayedBudgetKey.endsWith(":" + getLogicalDate().slice(0, 7))) {
+    if (!displayedBudgetMonth) return;
+    if (displayedBudgetMonth !== getLogicalDate().slice(0, 7)) {
         renderExpenses();
         budgetStatus.textContent = "A new month has started. Review this month’s budget.";
         return;
     }
-    try {
-        if (value === null) localStorage.removeItem(displayedBudgetKey);
-        else localStorage.setItem(displayedBudgetKey, JSON.stringify(value));
-    } catch {
-        budgetStatus.textContent = "Couldn’t update the budget in this browser.";
-        return;
-    }
-    savedBudget = value;
-    fillBudgetFields();
-    budgetStatus.textContent = value === null ? "Monthly settings removed." : "Monthly settings saved in this browser.";
-    renderExpenses();
+    return saveAccountSetting(`budgets/${displayedBudgetMonth}`, value ?? { removed: true }, budgetStatus,
+        value ? "Budget synced to your account." : "Monthly settings removed.");
 }
 
 budgetForm.addEventListener("submit", event => {
@@ -1023,7 +1085,7 @@ budgetForm.addEventListener("submit", event => {
             carryover: budgetCarryover.valueAsNumber || 0,
             otherPayments: budgetOtherPayments.valueAsNumber || 0
         };
-        storeBudget(settings.amount || settings.carryover || settings.otherPayments ? settings : null);
+        return storeBudget(settings.amount || settings.carryover || settings.otherPayments ? settings : null);
     }
 });
 removeBudget.addEventListener("click", () => storeBudget(null));
@@ -1344,17 +1406,17 @@ sortedDays.forEach(([day, entries]) => {
             ? `[${transactionTypeLabels.get(type)}] `
             : '';
 
-        const detail = type === "Wallet transfer" && exp.walletFrom && exp.walletTo
+        const wallet = type === "Wallet transfer" && exp.walletFrom && exp.walletTo
             ? `${exp.walletFrom} → ${exp.walletTo}`
-            : [exp.personName, type === "Debt" ? "" : exp.wallet].filter(Boolean).join(" · ");
-        const detailLabel = detail ? `${detail} - ` : "";
-
+            : type === "Debt" ? "" : exp.wallet;
+        const walletLabel = wallet ? ` · ${wallet}` : "";
+        const personLabel = exp.personName ? `${exp.personName} - ` : "";
 
         const categoryDetails = categories.get(exp.category);
         const displayCategory = categoryDetails ? categoryLabel(categoryDetails) : exp.category;
         const categoryText = displayCategory ? ` - ${displayCategory}` : "";
         const noteLabel = exp.note ? ` (${exp.note})` : "";
-        text.textContent = `${typeLabel}${detailLabel}Rs ${exp.amount}${categoryText}${noteLabel}`;
+        text.textContent = `${typeLabel}${personLabel}Rs ${exp.amount}${categoryText}${noteLabel}${walletLabel}`;
 
 
         /* ===== EDIT BUTTON ===== */

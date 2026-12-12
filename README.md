@@ -35,6 +35,8 @@ The monthly budget shows tracked cash inflow and outflow. The remaining budget s
 
 The interface uses HTML, CSS and vanilla JavaScript. Firebase Authentication handles Google sign-in. A Firebase Realtime Database listener keeps the entries under `expenses/<uid>` in sync. The web app manifest and service worker are in `manifest.json` and `sw.js`.
 
+Monthly budgets and wallet opening balances sync under `expenses/<uid>/__settings`. On the first connected visit, the app imports settings from that browser when the account has no saved value for them. If you previously set up your budget or wallets on one device, open the updated app there first.
+
 ## Run locally
 
 You need Git, Python 3 and a Firebase project. No frontend build step is required.
