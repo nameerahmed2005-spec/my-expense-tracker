@@ -1,0 +1,47 @@
+# Personal Expense Tracker
+
+[Open the live app](https://nameerahmed2005-spec.github.io/my-expense-tracker/) · [Run locally](#run-locally)
+
+Track daily spending in rupees and see how much you owe or have lent to each person. Sign in with Google to access your entries across devices.
+
+## How the totals work
+
+Choose an entry type when recording a transaction. Daily and monthly totals measure money going out, including money lent to others.
+
+| Entry type | Sample transaction | Included in daily and monthly totals? |
+| --- | --- | --- |
+| Normal Expense | Rs 350 for lunch | Yes |
+| Loaned | Rs 500 lent to Ali | Yes |
+| Debt | Rs 200 borrowed from Sara | No |
+
+For this example, the daily total is **Rs 850**. The Loaned summary shows Rs 500 for Ali, and the Debt summary shows Rs 200 for Sara.
+
+## Features and implementation
+
+- Review entries by day and compare monthly totals.
+- See separate debt and loan summaries grouped by person.
+- Switch between light and dark themes. The browser remembers your preference.
+- Install the app from a supported browser using **Install app** or **Add to Home Screen**.
+
+The interface uses HTML, CSS and vanilla JavaScript. Firebase Authentication handles Google sign-in. A Firebase Realtime Database listener keeps the entries under `expenses/<uid>` in sync. The web app manifest and service worker are in `manifest.json` and `sw.js`.
+
+## Run locally
+
+You need Git, Python 3 and a Firebase project. No frontend build step is required.
+
+1. Clone the repository.
+
+   ~~~sh
+   git clone https://github.com/nameerahmed2005-spec/my-expense-tracker.git
+   cd my-expense-tracker
+   ~~~
+
+2. Register a web app in your own Firebase project. Enable Google sign-in, add `localhost` to the authorized domains and create a Realtime Database.
+3. Restrict reads and writes under each user's expense path to the signed-in user with the matching UID. Replace `firebaseConfig` in `index.html` with your project's web configuration, including the database URL.
+4. Start a local server from the repository folder.
+
+   ~~~sh
+   python -m http.server 8000 --bind 127.0.0.1
+   ~~~
+
+5. Open [localhost:8000](http://localhost:8000), sign in and try the three sample entries above.
