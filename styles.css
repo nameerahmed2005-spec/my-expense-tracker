@@ -1,0 +1,621 @@
+
+
+/* ============================= */
+/* PREMIUM DARK GLASS UI (RESTORED) */
+/* ============================= */
+
+:root{
+--bg1:#0b1220;
+--bg2:#070a12;
+--bg3:#05070d;
+
+--card1:#161a24;
+--card2:#0e1118;
+
+--text:#e6e6e6;
+--border:#1c2433;
+--primary:#22c55e;
+}
+
+/* Background */
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
+margin:0;
+padding:20px;
+display:flex;
+justify-content:center;
+color:var(--text);
+
+background:
+radial-gradient(circle at top, var(--bg1) 0%, var(--bg2) 60%, var(--bg3) 100%);
+}
+
+/* Main Card */
+.container{
+
+width:100%;
+max-width:500px;
+padding:25px;
+
+border-radius:18px;
+
+background:
+linear-gradient(145deg, rgba(22,26,36,0.9), rgba(14,17,24,0.9));
+
+box-shadow:
+0 20px 50px rgba(0,0,0,0.6),
+inset 0 1px 0 rgba(255,255,255,0.03);
+
+backdrop-filter: blur(14px);
+
+position:relative;
+}
+
+/* DO NOT TOUCH amount + note inputs */
+/* only general styles */
+
+input,select{
+
+width:100%;
+box-sizing:border-box;   /* ⭐ THIS FIXES OVERFLOW */
+
+padding:14px;
+margin-bottom:12px;
+border-radius:12px;
+
+background:#0b0f17;
+color:var(--text);
+
+font-size:16px;
+}
+
+
+/* Dropdown style (NOT amount/note) */
+.date-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+#transactionDate {
+  min-width: 0;
+  color-scheme: dark;
+}
+
+body.light #transactionDate {
+  color-scheme: light;
+}
+
+select{
+border:1px solid var(--border);
+
+box-shadow:
+inset 0 3px 8px rgba(0,0,0,0.6);
+}
+
+/* Add Button */
+#transactionFields {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+#transactionStatus:not(:empty),
+#saveStatus:not(:empty),
+#failedSaves > div {
+  margin-top: 8px;
+}
+
+#historyStatus:not(:empty) {
+  display: inline-block;
+  margin-top: 16px;
+}
+
+#retryHistory {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+#addBtn{
+
+width:100%;
+padding:14px;
+
+background:var(--primary);
+color:white;
+
+border:none;
+border-radius:14px;
+
+cursor:pointer;
+}
+
+#transactionEditor {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card1);
+  color: var(--text);
+}
+
+body.light #transactionEditor {
+  background: #fff;
+  color: #111;
+}
+
+#transactionEditor::backdrop {
+  background: rgba(5, 7, 13, 0.72);
+}
+
+.transaction-editor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.transaction-editor-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#cancelTransactionEdit {
+  padding: 7px 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#cancelTransactionEdit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#transactionEditor .category-settings {
+  display: none;
+}
+
+#historyEditFeedback:not(:empty) {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 10;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #141a26;
+  color: #fff;
+}
+
+/* Expense Item Cards */
+#loanedBreakdown > div,
+#debtBreakdown > div {
+  margin-bottom: 4px;
+}
+
+li{
+
+background:
+linear-gradient(145deg,#0f1420,#0c1019);
+
+padding:14px;
+margin-bottom:12px;
+
+border-radius:14px;
+
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+
+border:1px solid #141a26;
+
+box-shadow:
+0 8px 20px rgba(0,0,0,0.5),
+inset 0 1px 0 rgba(255,255,255,0.02);
+}
+
+/* Small buttons */
+.small-btn{
+
+padding:6px 12px;
+margin-left:6px;
+
+background:#2c313c;
+border:none;
+
+border-radius:8px;
+cursor:pointer;
+}
+
+#userAvatar {
+  display: none;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #263449;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#userAvatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Theme Toggle */
+.theme-toggle{
+
+position:absolute;
+top:15px;
+right:15px;
+
+border:none;
+
+background:
+linear-gradient(145deg,#1c2230,#141a26);
+
+border-radius:50%;
+
+width:40px;
+height:40px;
+
+cursor:pointer;
+
+box-shadow:
+0 6px 15px rgba(0,0,0,0.6),
+inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* LIGHT MODE */
+
+body.light{
+
+background:
+radial-gradient(circle at top,#f3f4f8 0%,#e8ebf1 60%,#dde1e8 100%);
+
+color:#111;
+}
+
+body.light .container{
+background:
+linear-gradient(145deg,#ffffff,#f4f6fb);
+
+box-shadow:
+0 20px 50px rgba(0,0,0,0.08),
+inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+body.light input,
+body.light select{
+background:#ffffff;
+color:#111;
+border:1px solid #ddd;
+}
+
+body.light li{
+background:#f7f8fb;
+border:1px solid #e5e7eb;
+}
+
+body.light .theme-toggle{
+background:#f1f5f9;
+}
+
+/* Light mode for summary cards */
+body.light #totalLoaned,
+body.light #totalDebt{
+color:#111;
+}
+
+body.light div[style*="background:linear-gradient(145deg,#0f1420,#0c1019)"]{
+background:linear-gradient(145deg,#f7f8fb,#ffffff) !important;
+border:1px solid #e5e7eb !important;
+}
+
+/* WHITE BUTTON TEXT */
+.small-btn{
+color:white;
+}
+
+.day-header{
+text-align:left;
+width:100%;
+margin:10px 0 6px 0;
+}
+
+li span{
+text-align:left;
+display:block;
+}
+
+#personalTotal {
+  margin-bottom: 4px;
+}
+
+#grandTotal {
+  margin: 0 0 16px;
+}
+
+.budget-panel,
+.history-search-panel {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.budget-panel > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel-period {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.panel-settings {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.panel-settings > input {
+  margin-top: 6px;
+}
+
+.budget-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.budget-controls input {
+  flex: 1 1 100px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.budget-controls button {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.budget-adjustments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 8px;
+}
+
+.budget-adjustments input {
+  margin: 4px 0 0;
+}
+
+#budgetPaymentHint {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+#budgetStatus:not(:empty) {
+  margin-top: 8px;
+}
+
+.panel-figures {
+  margin: 10px 0 0;
+}
+
+.panel-figures > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.panel-figures dd {
+  margin: 0;
+  text-align: right;
+}
+
+#walletUnassigned:empty,
+#walletBalances:empty {
+  display: none;
+}
+
+#walletStatus:not(:empty),
+#walletAssignmentReview,
+#bulkWalletStatus:not(:empty) {
+  margin-top: 8px;
+}
+
+#walletAssignmentList {
+  max-height: 220px;
+  overflow: auto;
+  margin: 8px 0;
+}
+
+#walletAssignmentList label {
+  display: block;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+#walletAssignmentList input {
+  width: auto;
+  margin: 0 6px 0 0;
+}
+
+.history-search-label {
+  display: block;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.category-settings {
+  margin-bottom: 12px;
+}
+
+#category[hidden] + .category-settings {
+  display: none;
+}
+
+.category-settings summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.category-editor {
+  padding-top: 10px;
+}
+
+.category-editor label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+#categoryStatus:not(:empty) {
+  margin-top: 8px;
+}
+
+.history-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.history-filters select {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+#historySearchStatus:not(:empty) {
+  margin-top: 10px;
+}
+
+#expenseList ul {
+list-style:none;
+padding-left:0;
+margin:0;
+}
+
+#expenseList summary {
+  margin: 10px 0 20px;
+  padding: 14px 20px;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1a1f2e, #141824);
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+body.light #expenseList summary {
+  background: #f4faf6;
+  color: #176334;
+}
+
+.day-header{
+cursor:pointer;
+}
+
+/* ===== PRO DRAG FEEDBACK ===== */
+
+.dragging{
+opacity:0.5;
+}
+
+.drop-success{
+animation:dropFlash 0.4s ease;
+}
+
+@keyframes dropFlash{
+0%{ box-shadow:0 0 0px transparent;}
+50%{ box-shadow:0 0 15px var(--primary);}
+100%{ box-shadow:0 0 0px transparent;}
+}
+
+li{
+transition:transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+li:hover{
+transform:translateY(-2px);
+}
+
+/* ===== GHOST DRAG PREVIEW ===== */
+
+.drag-ghost{
+position:fixed;
+pointer-events:none;
+z-index:9999;
+
+background:linear-gradient(145deg,#0f1420,#0c1019);
+border:1px solid #141a26;
+border-radius:14px;
+
+padding:14px;
+
+opacity:0.85;
+transform:scale(0.95);
+
+box-shadow:0 10px 30px rgba(0,0,0,0.7);
+}
+
+.drop-target{
+outline:2px solid var(--primary);
+border-radius:10px;
+transform:scale(1.01);
+transform-origin:center;
+will-change:transform;
+transition:transform 0.12s ease;
+}
+
+li{
+    touch-action:none;
+}
+
+#loginOverlay{
+transition:opacity 0.35s ease;
+}
+
+#userAvatar:hover{
+transform:scale(1.05);
+transition:0.2s;
+}
+
+#loadingScreen{
+transition:opacity 0.3s ease;
+}
+

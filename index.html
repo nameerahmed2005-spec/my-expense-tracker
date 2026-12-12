@@ -8,302 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Expense Tracker</title>
 
-<style>
-
-/* ============================= */
-/* PREMIUM DARK GLASS UI (RESTORED) */
-/* ============================= */
-
-:root{
---bg1:#0b1220;
---bg2:#070a12;
---bg3:#05070d;
-
---card1:#161a24;
---card2:#0e1118;
-
---text:#e6e6e6;
---border:#1c2433;
---primary:#22c55e;
-}
-
-/* Background */
-body{
-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;
-margin:0;
-padding:20px;
-display:flex;
-justify-content:center;
-color:var(--text);
-
-background:
-radial-gradient(circle at top, var(--bg1) 0%, var(--bg2) 60%, var(--bg3) 100%);
-}
-
-/* Main Card */
-.container{
-
-width:100%;
-max-width:500px;
-padding:25px;
-
-border-radius:18px;
-
-background:
-linear-gradient(145deg, rgba(22,26,36,0.9), rgba(14,17,24,0.9));
-
-box-shadow:
-0 20px 50px rgba(0,0,0,0.6),
-inset 0 1px 0 rgba(255,255,255,0.03);
-
-backdrop-filter: blur(14px);
-
-position:relative;
-}
-
-/* DO NOT TOUCH amount + note inputs */
-/* only general styles */
-
-input,select{
-
-width:100%;
-box-sizing:border-box;   /* ⭐ THIS FIXES OVERFLOW */
-
-padding:14px;
-margin-bottom:12px;
-border-radius:12px;
-
-background:#0b0f17;
-color:var(--text);
-
-font-size:16px;
-}
-
-
-/* Dropdown style (NOT amount/note) */
-select{
-border:1px solid var(--border);
-
-box-shadow:
-inset 0 3px 8px rgba(0,0,0,0.6);
-}
-
-/* Add Button */
-#addBtn{
-
-width:100%;
-padding:14px;
-
-background:var(--primary);
-color:white;
-
-border:none;
-border-radius:14px;
-
-cursor:pointer;
-}
-
-/* Expense Item Cards */
-li{
-
-background:
-linear-gradient(145deg,#0f1420,#0c1019);
-
-padding:14px;
-margin-bottom:12px;
-
-border-radius:14px;
-
-display:flex;
-justify-content:space-between;
-align-items:flex-start;
-
-border:1px solid #141a26;
-
-box-shadow:
-0 8px 20px rgba(0,0,0,0.5),
-inset 0 1px 0 rgba(255,255,255,0.02);
-}
-
-/* Small buttons */
-.small-btn{
-
-padding:6px 12px;
-margin-left:6px;
-
-background:#2c313c;
-border:none;
-
-border-radius:8px;
-cursor:pointer;
-}
-
-/* Theme Toggle */
-.theme-toggle{
-
-position:absolute;
-top:15px;
-right:15px;
-
-border:none;
-
-background:
-linear-gradient(145deg,#1c2230,#141a26);
-
-border-radius:50%;
-
-width:40px;
-height:40px;
-
-cursor:pointer;
-
-box-shadow:
-0 6px 15px rgba(0,0,0,0.6),
-inset 0 1px 0 rgba(255,255,255,0.05);
-}
-
-/* LIGHT MODE */
-
-body.light{
-
-background:
-radial-gradient(circle at top,#f3f4f8 0%,#e8ebf1 60%,#dde1e8 100%);
-
-color:#111;
-}
-
-body.light .container{
-background:
-linear-gradient(145deg,#ffffff,#f4f6fb);
-
-box-shadow:
-0 20px 50px rgba(0,0,0,0.08),
-inset 0 1px 0 rgba(255,255,255,0.8);
-}
-
-body.light input,
-body.light select{
-background:#ffffff;
-color:#111;
-border:1px solid #ddd;
-}
-
-body.light li{
-background:#f7f8fb;
-border:1px solid #e5e7eb;
-}
-
-body.light .theme-toggle{
-background:#f1f5f9;
-}
-
-/* Light mode for summary cards */
-body.light #totalLoaned,
-body.light #totalDebt{
-color:#111;
-}
-
-body.light div[style*="background:linear-gradient(145deg,#0f1420,#0c1019)"]{
-background:linear-gradient(145deg,#f7f8fb,#ffffff) !important;
-border:1px solid #e5e7eb !important;
-}
-
-/* WHITE BUTTON TEXT */
-.small-btn{
-color:white;
-}
-
-.day-header{
-text-align:left;
-width:100%;
-margin:10px 0 6px 0;
-}
-
-li span{
-text-align:left;
-display:block;
-}
-
-#expenseList{
-list-style:none;
-padding-left:0;
-margin:0;
-}
-
-.day-header{
-cursor:pointer;
-}
-
-/* ===== PRO DRAG FEEDBACK ===== */
-
-.dragging{
-opacity:0.5;
-}
-
-.drop-success{
-animation:dropFlash 0.4s ease;
-}
-
-@keyframes dropFlash{
-0%{ box-shadow:0 0 0px transparent;}
-50%{ box-shadow:0 0 15px var(--primary);}
-100%{ box-shadow:0 0 0px transparent;}
-}
-
-li{
-transition:transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-li:hover{
-transform:translateY(-2px);
-}
-
-/* ===== GHOST DRAG PREVIEW ===== */
-
-.drag-ghost{
-position:fixed;
-pointer-events:none;
-z-index:9999;
-
-background:linear-gradient(145deg,#0f1420,#0c1019);
-border:1px solid #141a26;
-border-radius:14px;
-
-padding:14px;
-
-opacity:0.85;
-transform:scale(0.95);
-
-box-shadow:0 10px 30px rgba(0,0,0,0.7);
-}
-
-.drop-target{
-outline:2px solid var(--primary);
-border-radius:10px;
-transform:scale(1.01);
-transform-origin:center;
-will-change:transform;
-transition:transform 0.12s ease;
-}
-
-li{
-    touch-action:none;
-}
-
-#loginOverlay{
-transition:opacity 0.35s ease;
-}
-
-#userAvatar:hover{
-transform:scale(1.05);
-transition:0.2s;
-}
-
-#loadingScreen{
-transition:opacity 0.3s ease;
-}
-
-</style>
+<link rel="stylesheet" href="./styles.css">
 
 </head>
 
@@ -363,13 +68,7 @@ Login with Google
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
 
     <div style="display:flex; align-items:center; gap:12px;">
-        <img id="userAvatar" style="
-        display:none;
-        width:40px;
-        height:40px;
-        border-radius:50%;
-        cursor:pointer;
-        ">
+        <button type="button" id="userAvatar" aria-label="Account menu" aria-controls="userMenu"></button>
         <h2 style="margin:0;">Expense Tracker</h2>
     </div>
 
@@ -394,26 +93,76 @@ box-shadow:0 10px 30px rgba(0,0,0,0.5);
     <button id="logoutBtn" class="small-btn">Logout</button>
 </div>
 
-<input id="amount" type="number" placeholder="Amount">
+<div id="transactionFormHome">
+<form id="transactionForm" novalidate>
+<fieldset id="transactionFields" aria-label="Transaction details">
+<input id="amount" type="number" step="any" required aria-label="Amount" placeholder="Amount">
 
-<select id="type">
-<option>Normal Expense</option>
-<option>Debt</option>
-<option>Loaned</option>
+<select id="type" aria-label="Transaction type">
+<option value="Normal Expense">Expense</option>
+<option>Income</option>
+<option value="Loaned">Money lent</option>
+<option value="Debt">Money borrowed (paid on your behalf)</option>
+<option>Repayment received</option>
+<option>Repayment made</option>
+<option>Wallet transfer</option>
 </select>
 
-<input id="personName" placeholder="Person Name (for Debt/Loaned)" style="display:none;">
+<input id="personName" placeholder="Person name" aria-label="Person name" hidden>
+<div id="transferFields" hidden>
+    <input id="walletFrom" list="walletOptions" placeholder="From wallet" aria-label="From wallet" maxlength="50">
+    <input id="walletTo" list="walletOptions" placeholder="To wallet" aria-label="To wallet" maxlength="50">
+</div>
+<input id="transactionWallet" list="walletOptions" placeholder="Wallet (optional)" aria-label="Transaction wallet" maxlength="50">
+<datalist id="walletOptions"></datalist>
 
-<select id="category">
-<option>Food</option>
-<option>Travel</option>
-<option>Misc</option>
-</select>
+<select id="category" aria-label="Transaction category"></select>
+
+<details class="category-settings">
+    <summary>Manage categories</summary>
+    <div class="category-editor">
+        <label for="categoryToManage">Category</label>
+        <select id="categoryToManage" form="categoryForm"></select>
+        <label for="categoryName">Category name</label>
+        <input id="categoryName" form="categoryForm" maxlength="40" required>
+        <label for="categoryIcon">Icon (optional)</label>
+        <select id="categoryIcon" form="categoryForm"><option value="">No icon</option></select>
+        <p id="categoryExamples" hidden></p>
+        <button type="submit" id="saveCategory" form="categoryForm" class="small-btn">Add category</button>
+        <button type="button" id="archiveCategory" form="categoryForm" class="small-btn" hidden>Archive</button>
+        <div id="categoryStatus" role="status"></div>
+    </div>
+</details>
 
 <input id="note" placeholder="Optional Note">
 
-<button id="addBtn">Add</button>
+<label class="date-label" for="transactionDate">Transaction date <span id="dateHint">(leaving blank uses today)</span></label>
+<input id="transactionDate" type="date" max="9999-12-31">
 
+<button id="addBtn" type="submit">Add</button>
+</fieldset>
+<div id="transactionStatus" role="status"></div>
+<div id="saveStatus" role="status"></div>
+<div id="failedSaves" aria-live="polite"></div>
+</form>
+</div>
+
+<form id="categoryForm"></form>
+
+<dialog id="transactionEditor" aria-labelledby="transactionEditorTitle">
+    <div class="transaction-editor-heading">
+        <h2 id="transactionEditorTitle">Edit transaction</h2>
+        <button type="button" id="cancelTransactionEdit">Cancel</button>
+    </div>
+</dialog>
+<div id="historyEditFeedback" role="status"></div>
+
+<div id="historyFeedback">
+    <span id="historyStatus" role="status"></span>
+    <button id="retryHistory" type="button" hidden>Try again</button>
+</div>
+
+<div id="historyContent" hidden>
 <!-- Summary Cards -->
 <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0;">
 
@@ -423,7 +172,7 @@ box-shadow:0 10px 30px rgba(0,0,0,0.5);
         border-radius:14px;
         border:1px solid #141a26;
     ">
-        <div style="opacity:0.6; font-size:11px; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">Total Loaned</div>
+        <div style="opacity:0.6; font-size:11px; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">Outstanding loans</div>
         <div id="totalLoaned" style="font-size:32px; font-weight:700; color:#3b82f6; margin-bottom:14px; line-height:1;">Rs 0</div>
         <div id="loanedBreakdown" style="font-size:12px; opacity:0.65; line-height:1.8; padding-top:8px; border-top:1px solid rgba(255,255,255,0.05);"></div>
     </div>
@@ -434,934 +183,104 @@ box-shadow:0 10px 30px rgba(0,0,0,0.5);
         border-radius:14px;
         border:1px solid #141a26;
     ">
-        <div style="opacity:0.6; font-size:11px; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">Total Debt</div>
+        <div style="opacity:0.6; font-size:11px; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px;">Outstanding debt</div>
         <div id="totalDebt" style="font-size:32px; font-weight:700; color:#ef4444; margin-bottom:14px; line-height:1;">Rs 0</div>
         <div id="debtBreakdown" style="font-size:12px; opacity:0.65; line-height:1.8; padding-top:8px; border-top:1px solid rgba(255,255,255,0.05);"></div>
     </div>
 
 </div>
 
-<h3 id="grandTotal">Grand Total Expenses Rs 0</h3>
+<h3 id="personalTotal">Total personal expenses: Rs 0</h3>
+<p id="grandTotal">Total cash outflow: Rs 0</p>
 
-<ul id="expenseList"></ul>
+<details class="budget-panel">
+    <summary id="budgetTitle">Monthly budget</summary>
+    <p class="panel-period" id="budgetMonth"></p>
+    <dl class="panel-figures">
+        <div><dt>Personal expenses</dt><dd id="budgetSpent"></dd></div>
+        <div><dt>Tracked cash inflow</dt><dd id="budgetCashInflow"></dd></div>
+        <div><dt>Tracked cash outflow</dt><dd id="budgetCashOutflow"></dd></div>
+    </dl>
+    <dl class="panel-figures" id="budgetFigures" hidden>
+        <div><dt>Adjusted budget</dt><dd id="budgetAvailable"></dd></div>
+        <div><dt id="budgetDailyLabel">Per day through month-end</dt><dd id="budgetDaily"></dd></div>
+    </dl>
+    <form id="budgetForm" class="panel-settings">
+        <label for="budgetAmount">Budget amount (Rs, optional)</label>
+        <input id="budgetAmount" type="number" min="0.01" step="0.01">
+        <div class="budget-adjustments">
+            <label for="budgetCarryover">Starting balance (Rs)
+                <input id="budgetCarryover" type="number" min="0" step="0.01" placeholder="0">
+            </label>
+            <label for="budgetOtherPayments">Untracked payments (Rs)
+                <input id="budgetOtherPayments" type="number" min="0" step="0.01" placeholder="0" aria-describedby="budgetPaymentHint">
+            </label>
+        </div>
+        <div id="budgetPaymentHint">Enter payments here only if they’re missing from transaction history.</div>
+        <div class="budget-controls">
+            <button type="submit">Save</button>
+            <button id="removeBudget" type="button" hidden>Remove</button>
+        </div>
+    </form>
+    <div id="budgetStatus" role="status"></div>
+</details>
 
+<details class="budget-panel">
+    <summary id="walletSummary">Wallet balances</summary>
+    <dl id="walletBalances" class="panel-figures"></dl>
+    <p id="walletUnassigned"></p>
+    <form id="walletForm" class="panel-settings">
+        <label for="walletName">Wallet name</label>
+        <input id="walletName" list="walletOptions" maxlength="50" required>
+        <label for="walletOpening">Opening balance before tracked activity (Rs)</label>
+        <div class="budget-controls">
+            <input id="walletOpening" type="number" step="0.01" required>
+            <button type="submit">Save opening balance</button>
+        </div>
+    </form>
+    <div id="walletStatus" role="status"></div>
+    <form id="bulkWalletForm" class="panel-settings" hidden>
+        <label for="bulkWalletName">Wallet for bulk changes</label>
+        <input id="bulkWalletName" list="walletOptions" maxlength="50" placeholder="Wallet name" required>
+        <label for="bulkWalletMonth">Month to keep or assign</label>
+        <input id="bulkWalletMonth" type="month" required>
+        <div class="budget-controls">
+            <button type="submit" id="assignWallet">Assign unassigned in this month</button>
+            <button type="button" id="reviewWalletAssignments">Review assignments outside this month</button>
+        </div>
+    </form>
+    <div id="walletAssignmentReview" hidden>
+        <p>Select the assignments to remove. Leave any you want to keep unchecked.</p>
+        <button type="button" id="selectWalletAssignments" class="small-btn">Select all</button>
+        <div id="walletAssignmentList"></div>
+        <button type="button" id="removeWalletAssignments" class="small-btn">Remove selected assignments</button>
+    </div>
+    <div id="bulkWalletStatus" role="status"></div>
+</details>
+
+<section class="history-search-panel" aria-labelledby="historySearchLabel">
+    <label id="historySearchLabel" class="history-search-label" for="historySearch">Search transactions</label>
+    <input id="historySearch" type="search" placeholder="Date, note, person, category, or type" autocomplete="off">
+    <div class="history-filters">
+        <select id="historyType" aria-label="Filter by transaction type">
+            <option value="">All types</option>
+        </select>
+        <select id="historyCategory" aria-label="Filter by category">
+            <option value="">All categories</option>
+        </select>
+    </div>
+    <div id="historySearchStatus" role="status"></div>
+</section>
+<div id="expenseList"></div>
+
+</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
-<script>
-
-const firebaseConfig={
-apiKey:"AIzaSyCCupf8EtI4Lk3bpNFgLs2B_-NsozHQS1g",
-authDomain:"expense-tracker-2796a.firebaseapp.com",
-databaseURL:"https://expense-tracker-2796a-default-rtdb.asia-southeast1.firebasedatabase.app",
-projectId:"expense-tracker-2796a"
-};
-
-firebase.initializeApp(firebaseConfig);
-
-const db = firebase.database();
-const auth = firebase.auth();
-
-// VERY IMPORTANT for mobile redirect login
-firebase.auth().useDeviceLanguage();
-
-auth.getRedirectResult()
-.then((result) => {
-    if (result.user) {
-        console.log("Redirect login successful");
-    }
-})
-.catch((error) => {
-    console.error("Redirect login error:", error);
-});
-
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-.then(() => {
-    console.log("Auth persistence ready");
-})
-.catch((err) => {
-    console.error("Persistence error:", err);
-});
-
-let expensesRef = null;
-let expensesListener = null;
-let authResolved = false;
-let authChecked = false;
-let loginTimeout = null;
-    
-
-const provider = new firebase.auth.GoogleAuthProvider();
-
-const overlayLoginBtn = document.getElementById("overlayLoginBtn");
-const loginOverlay = document.getElementById("loginOverlay");
-const appContainer = document.getElementById("appContainer");
-const logoutBtn = document.getElementById("logoutBtn");
-const userAvatar = document.getElementById("userAvatar");
-const userMenu = document.getElementById("userMenu");
-const userName = document.getElementById("userName");
-const loadingScreen = document.getElementById("loadingScreen");
-
-provider.setCustomParameters({
-prompt: "select_account"
-});
-    
-function startLogin() {
-
-    // Show loading immediately
-    loadingScreen.style.display = "flex";
-    loginOverlay.style.display = "none";
-    appContainer.style.display = "none";
-
-    auth.signInWithPopup(provider)
-    .catch(error => {
-
-        console.log("Popup failed, switching to redirect...", error);
-
-        auth.signInWithRedirect(provider);
-
-    });
-}
-
-overlayLoginBtn.onclick = startLogin;
-
-logoutBtn.onclick = () => {
-    auth.signOut();
-};
-
-auth.onAuthStateChanged((user) => {
-
-    // hide loading ONLY after Firebase decides
-    if (loadingScreen.style.display !== "none") {
-        loadingScreen.style.display = "none";
-    }
-
-    if (user) {
-
-        loginOverlay.style.display = "none";
-        appContainer.style.display = "block";
-
-        logoutBtn.style.display = "block";
-        userAvatar.style.display = "block";
-
-        userAvatar.src = user.photoURL
-            ? user.photoURL
-            : "https://ui-avatars.com/api/?name=" +
-              encodeURIComponent(user.displayName || "User");
-
-        userName.textContent = user.displayName || "User";
-
-        const uid = user.uid;
-
-        expensesRef = db.ref("expenses/" + uid);
-
-        if (expensesListener) {
-            expensesRef.off("value", expensesListener);
-        }
-
-        expensesListener = (snapshot) => {
-            expenses = snapshot.val() || {};
-            renderExpenses();
-        };
-
-        expensesRef.on("value", expensesListener);
-
-    } else {
-
-        appContainer.style.display = "none";
-        loginOverlay.style.display = "flex";
-
-        userAvatar.style.display = "none";
-        userMenu.style.display = "none";
-
-        expenses = {};
-        renderExpenses();
-    }
-
-});
-    
-let expenses={};
-let editingID=null;
-let editingDate=null;
-let ghost = null;
-let touchDraggingID = null;
-
-let holdTimer = null;
-let longPressActive = false;
-
-/* MOBILE DETECTION */
-const isTouchDevice = 'ontouchstart' in window;
-
-const addBtn=document.getElementById("addBtn");
-const themeBtn=document.getElementById("themeToggle");
-const grandTotalEl=document.getElementById("grandTotal");
-const totalLoanedEl=document.getElementById("totalLoaned");
-const totalDebtEl=document.getElementById("totalDebt");
-const typeSelect=document.getElementById("type");
-const personNameInput=document.getElementById("personName");
-
-/* Show/hide person name field based on type */
-typeSelect.onchange=()=>{
-    if(typeSelect.value === "Debt" || typeSelect.value === "Loaned"){
-        personNameInput.style.display="block";
-    } else {
-        personNameInput.style.display="none";
-        personNameInput.value="";
-    }
-};
-
-/* THEME */
-
-function applyTheme(){
-if(localStorage.getItem("theme")==="light"){
-document.body.classList.add("light");
-themeBtn.innerHTML="&#127769;";
-}else{
-document.body.classList.remove("light");
-themeBtn.innerHTML="&#9728;&#65039;";
-}
-}
-
-themeBtn.onclick=()=>{
-localStorage.setItem(
-"theme",
-document.body.classList.contains("light") ? "dark":"light"
-);
-applyTheme();
-};
-
-if(!localStorage.getItem("theme")){
-localStorage.setItem("theme","dark");
-}
-applyTheme();
-
-/* 7AM LOGICAL DATE */
-
-function getLogicalDate(){
-
-    const now = new Date();
-
-    const local = new Date(
-        now.getTime() - now.getTimezoneOffset() * 60000
-    );
-
-    return local.toISOString().split("T")[0];
-}
-
-function formatDate(dateStr){
-
-    if(dateStr==="No Date") return "No Date";
-
-    const date = new Date(dateStr);
-
-    const day = String(date.getDate()).padStart(2,"0");
-
-    const months = [
-        "Jan","Feb","Mar","Apr","May","Jun",
-        "Jul","Aug","Sep","Oct","Nov","Dec"
-    ];
-
-    const monthName = months[date.getMonth()];
-
-    const year = date.getFullYear();
-
-    return `${day}-${monthName}-${year}`;
-}
-
-function generateFullDateRange(grouped){
-
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    const start = new Date(today.getFullYear(), today.getMonth(), 1); // first day of month
-    const end = new Date(today.getFullYear(), today.getMonth(), today.getDate()); // today
-
-    let current = new Date(start);
-    current.setHours(0,0,0,0);
-
-    while(current <= end){
-
-        const key = new Date(current.getTime() - current.getTimezoneOffset() * 60000).toISOString().split("T")[0];
-
-        if(!grouped[key]) grouped[key] = [];
-
-        current.setDate(current.getDate()+1);
-    }
-
-    return grouped;
-}
-
-function renderExpenses(){
-const expenseList = document.getElementById("expenseList");
-expenseList.innerHTML="";
-
-let grandTotal=0;
-let totalLoaned=0;
-let totalDebt=0;
-let loanedByPerson={};
-let debtByPerson={};
-let grouped={};
-
-Object.entries(expenses).forEach(([id,exp])=>{
-
-const date=exp.date||"No Date";
-
-if(!grouped[date]) grouped[date]=[];
-
-grouped[date].push({id,...exp});
-
-const amount = Number(exp.amount||0);
-const type = exp.type || "Normal Expense";
-const personName = exp.personName || "Unknown";
-
-if(type === "Loaned"){
-    totalLoaned += amount;
-    if(!loanedByPerson[personName]) loanedByPerson[personName]=0;
-    loanedByPerson[personName] += amount;
-    grandTotal += amount;
-} else if(type === "Debt"){
-    totalDebt += amount;
-    if(!debtByPerson[personName]) debtByPerson[personName]=0;
-    debtByPerson[personName] += amount;
-} else {
-    grandTotal += amount;
-}
-
-});
-
-grouped=generateFullDateRange(grouped);
-
-grandTotalEl.textContent="Grand Total Expenses Rs "+grandTotal;
-totalLoanedEl.textContent="Rs "+totalLoaned;
-totalDebtEl.textContent="Rs "+totalDebt;
-
-// Update breakdown displays
-const loanedBreakdownEl = document.getElementById("loanedBreakdown");
-const debtBreakdownEl = document.getElementById("debtBreakdown");
-
-loanedBreakdownEl.innerHTML = Object.entries(loanedByPerson)
-    .sort((a,b) => b[1] - a[1])
-    .map(([name, amt]) => `<div style="margin-bottom:4px;">&bull; ${name}: Rs ${amt}</div>`)
-    .join("");
-
-debtBreakdownEl.innerHTML = Object.entries(debtByPerson)
-    .sort((a,b) => b[1] - a[1])
-    .map(([name, amt]) => `<div style="margin-bottom:4px;">&bull; ${name}: Rs ${amt}</div>`)
-    .join("");
-
-// Group days by month for monthly totals
-const byMonth = {};
-Object.keys(grouped).forEach(day => {
-    if(day === "No Date") return;
-    const monthKey = day.substring(0, 7); // "2026-09" format
-    if(!byMonth[monthKey]) byMonth[monthKey] = [];
-    byMonth[monthKey].push(day);
-});
-
-let currentMonth = null;
-
-/* ===== CALCULATE MONTHLY TOTALS ===== */
-
-const monthlyTotals = {};
-
-Object.entries(grouped).forEach(([day, entries]) => {
-
-    if(day === "No Date") return;
-
-    const monthKey = day.substring(0, 7);
-
-    if(!monthlyTotals[monthKey]){
-        monthlyTotals[monthKey] = 0;
-    }
-
-    entries.forEach(e => {
-
-        const amount = Number(e.amount || 0);
-        const type = e.type || "Normal Expense";
-
-        if(type === "Normal Expense" || type === "Loaned"){
-            monthlyTotals[monthKey] += amount;
-        }
-
-    });
-
-});
-
-
-/* ===== SORT DAYS NEWEST FIRST ===== */
-
-const sortedDays = Object.entries(grouped)
-    .sort((a,b)=>{
-
-        if(a[0] === "No Date") return 1;
-        if(b[0] === "No Date") return -1;
-
-        return new Date(b[0]) - new Date(a[0]);
-
-    });
-
-
-/* ===== RENDER DAYS ===== */
-
-sortedDays.forEach(([day, entries], index) => {
-
-    const thisMonth = day !== "No Date"
-        ? day.substring(0, 7)
-        : null;
-    /* ===== MONTHLY TOTAL AT START OF MONTH ===== */
-
-const previousDay =
-    sortedDays[index - 1]
-    ? sortedDays[index - 1][0]
-    : null;
-
-const previousMonth =
-    previousDay && previousDay !== "No Date"
-    ? previousDay.substring(0, 7)
-    : null;
-
-
-/*
-   Since days are sorted newest → oldest:
-
-   September 30  ← first September day
-   September 29
-   September 28
-   ...
-
-   When previousMonth is different,
-   this is the FIRST day of a new month.
-
-   Therefore put the monthly total BEFORE this day.
-*/
-
-if(
-    thisMonth &&
-    thisMonth !== previousMonth
-){
-
-    const monthName =
-        new Date(thisMonth + "-01")
-            .toLocaleDateString(
-                "en-US",
-                {
-                    month: "long",
-                    year: "numeric"
-                }
-            );
-
-
-    const monthSummary =
-        document.createElement("div");
-
-
-    monthSummary.style.cssText = `
-        background:linear-gradient(
-            145deg,
-            #1a1f2e,
-            #141824
-        );
-
-        padding:14px 20px;
-
-        margin:10px 0 20px;
-
-        border-radius:12px;
-
-        border:1px solid
-            rgba(34,197,94,0.3);
-
-        font-weight:600;
-
-        font-size:15px;
-
-        color:var(--primary);
-
-        text-align:center;
-    `;
-
-
-    monthSummary.textContent =
-        `${monthName} Total: Rs ${monthlyTotals[thisMonth] || 0}`;
-
-
-    expenseList.appendChild(monthSummary);
-}
-
-    /* ===== FULL DAY CONTAINER ===== */
-
-    const dayContainer = document.createElement("div");
-
-    dayContainer.dataset.day = day;
-
-
-    /* ===== DRAG & DROP ===== */
-
-    dayContainer.addEventListener("dragenter",(e)=>{
-        e.preventDefault();
-        dayContainer.classList.add("drop-target");
-    });
-
-
-    dayContainer.addEventListener("dragover",(e)=>{
-        e.preventDefault();
-    });
-
-
-    dayContainer.addEventListener("dragleave",(e)=>{
-
-        if(!dayContainer.contains(e.relatedTarget)){
-            dayContainer.classList.remove("drop-target");
-        }
-
-    });
-
-
-    dayContainer.addEventListener("drop",(e)=>{
-
-        e.preventDefault();
-
-        const draggedID = e.dataTransfer.getData("text/plain");
-
-        const item = expenses[draggedID];
-
-        if(!item) return;
-
-        item.date = day;
-
-        expensesRef.child(draggedID).set(item);
-
-        dayContainer.classList.remove("drop-target");
-        dayContainer.classList.add("drop-success");
-
-        setTimeout(()=>{
-            dayContainer.classList.remove("drop-success");
-        },400);
-
-    });
-
-
-    /* ===== DAILY TOTAL ===== */
-
-    let dayTotal = 0;
-
-    entries.forEach(e => {
-
-        const amount = Number(e.amount || 0);
-        const type = e.type || "Normal Expense";
-
-        if(type === "Normal Expense" || type === "Loaned"){
-            dayTotal += amount;
-        }
-
-    });
-
-
-    /* ===== HEADER ===== */
-
-    const header = document.createElement("div");
-
-    header.className = "day-header";
-
-    header.textContent =
-        `${formatDate(day)} — Daily Total Rs ${dayTotal}`;
-
-    dayContainer.appendChild(header);
-
-
-    /* ===== ENTRIES ===== */
-
-    entries.forEach(exp => {
-
-        const li = document.createElement("li");
-
-        li.draggable = true;
-
-
-        /* ===== MOBILE TOUCH DRAG ===== */
-
-        li.addEventListener("touchstart",(e)=>{
-
-            if(!isTouchDevice) return;
-
-            longPressActive = false;
-
-            const touch = e.touches[0];
-
-            holdTimer = setTimeout(()=>{
-
-                longPressActive = true;
-
-                if(navigator.vibrate){
-                    navigator.vibrate(10);
-                }
-
-                touchDraggingID = exp.id;
-
-                li.classList.add("dragging");
-
-
-                if(ghost){
-                    ghost.remove();
-                    ghost = null;
-                }
-
-
-                ghost = li.cloneNode(true);
-
-                ghost.classList.add("drag-ghost");
-
-                ghost.style.left =
-                    (touch.clientX + 10) + "px";
-
-                ghost.style.top =
-                    (touch.clientY + 10) + "px";
-
-                document.body.appendChild(ghost);
-
-            },600);
-
-        });
-
-
-        li.addEventListener("dragstart",(e)=>{
-
-            if(ghost){
-                ghost.remove();
-                ghost = null;
-            }
-
-            li.classList.add("dragging");
-
-            e.dataTransfer.setData(
-                "text/plain",
-                exp.id
-            );
-
-
-            ghost = li.cloneNode(true);
-
-            ghost.classList.add("drag-ghost");
-
-            document.body.appendChild(ghost);
-
-
-            if(!isTouchDevice){
-
-                e.dataTransfer.setDragImage(
-                    new Image(),
-                    0,
-                    0
-                );
-
-            }
-
-        });
-
-
-        li.addEventListener("dragend",()=>{
-
-            li.classList.remove("dragging");
-
-            if(ghost){
-                ghost.remove();
-                ghost = null;
-            }
-
-        });
-
-
-        /* ===== EXPENSE TEXT ===== */
-
-        const text = document.createElement("span");
-
-        const type =
-            exp.type || "Normal Expense";
-
-        const typeLabel =
-            type !== "Normal Expense"
-            ? `[${type}] `
-            : '';
-
-        const personLabel =
-            exp.personName
-            ? `${exp.personName} - `
-            : '';
-
-
-        text.textContent =
-            `${typeLabel}${personLabel}Rs ${exp.amount} - ${exp.category || ''} ${exp.note ? '(' + exp.note + ')' : ''}`;
-
-
-        /* ===== EDIT BUTTON ===== */
-
-        const editBtn =
-            document.createElement("button");
-
-        editBtn.textContent = "Edit";
-
-        editBtn.className = "small-btn";
-
-
-        /* ===== DELETE BUTTON ===== */
-
-        const deleteBtn =
-            document.createElement("button");
-
-        deleteBtn.textContent = "Delete";
-
-        deleteBtn.className = "small-btn";
-
-
-        /* Prevent drag when clicking buttons */
-
-        editBtn.addEventListener(
-            "mousedown",
-            e => e.stopPropagation()
-        );
-
-        deleteBtn.addEventListener(
-            "mousedown",
-            e => e.stopPropagation()
-        );
-
-
-        /* ===== EDIT ===== */
-
-        editBtn.onclick = ()=>{
-
-            amount.value = exp.amount;
-
-            typeSelect.value =
-                exp.type || "Normal Expense";
-
-            personNameInput.value =
-                exp.personName || "";
-
-            category.value =
-                exp.category;
-
-            note.value =
-                exp.note;
-
-            editingID = exp.id;
-
-            editingDate = exp.date;
-
-            addBtn.textContent = "Update";
-
-
-            if(
-                exp.type === "Debt" ||
-                exp.type === "Loaned"
-            ){
-
-                personNameInput.style.display =
-                    "block";
-
-            }
-
-        };
-
-
-        /* ===== DELETE ===== */
-
-        deleteBtn.onclick = ()=>{
-
-            if(confirm("Delete this expense?")){
-
-                expensesRef
-                    .child(exp.id)
-                    .remove();
-
-            }
-
-        };
-
-
-        /* ===== BUTTON CONTAINER ===== */
-
-        const btns =
-            document.createElement("div");
-
-        btns.appendChild(editBtn);
-
-        btns.appendChild(deleteBtn);
-
-
-        li.appendChild(text);
-
-        li.appendChild(btns);
-
-        dayContainer.appendChild(li);
-
-    });
-
-
-    /* ===== ADD DAY TO LIST ===== */
-
-    expenseList.appendChild(dayContainer);
-
-});
-
-}
-
-/* ADD / UPDATE */
-
-addBtn.onclick=()=>{
-
-if(!expensesRef){
-alert("Please login first");
-return;
-}
-
-if(!amount.value) return;
-
-const data={
-amount:amount.value,
-type:typeSelect.value,
-personName:personNameInput.value,
-category:category.value,
-note:note.value
-};
-
-if(editingID){
-
-if(editingDate!==undefined) data.date=editingDate;
-
-expensesRef.child(editingID).set(data);
-
-editingID=null;
-editingDate=null;
-addBtn.textContent="Add";
-
-}else{
-
-data.date=getLogicalDate();
-expensesRef.push(data);
-
-}
-
-amount.value="";
-note.value="";
-};
-
-/* AUTO SCROLL WHILE DRAGGING */
-
-document.addEventListener("touchmove",(e)=>{
-
-    // cancel long press if user moves before hold completes
-    if (!longPressActive && holdTimer) {
-        clearTimeout(holdTimer);
-    }
-
-    if(!touchDraggingID || !ghost) return;
-
-    e.preventDefault();
-
-    const touch = e.touches[0];
-
-    /* AUTO SCROLL */
-
-    const margin = 80;
-
-    if(touch.clientY < margin){
-        window.scrollBy(0,-8);
-    }
-    else if(window.innerHeight - touch.clientY < margin){
-        window.scrollBy(0,8);
-    }
-
-    ghost.style.left = (touch.clientX + 10) + "px";
-    ghost.style.top  = (touch.clientY + 10) + "px";
-
-    /* LIVE TARGET HIGHLIGHT */
-
-    document.querySelectorAll("[data-day]").forEach(el=>{
-        el.classList.remove("drop-target");
-    });
-
-    const el = document.elementFromPoint(touch.clientX, touch.clientY);
-    const target = el?.closest("[data-day]");
-
-    if(target){
-        target.classList.add("drop-target");
-    }
-
-},{ passive:false });
-
-/* MOBILE SAFETY CLEANUP */
-
-document.addEventListener("touchend",(e)=>{
-    clearTimeout(holdTimer);
-
-    if(!longPressActive){
-        return; // treat as normal tap
-    }
-
-    if(!touchDraggingID) return;
-
-    const touch = e.changedTouches[0];
-    const el = document.elementFromPoint(touch.clientX, touch.clientY);
-
-    const dayContainer = el?.closest("[data-day]");
-
-    if(dayContainer){
-
-        const day = dayContainer.dataset.day;
-        const item = expenses[touchDraggingID];
-
-        if(item){
-            item.date = day;
-            expensesRef.child(touchDraggingID).set(item);
-        }
-    }
-
-    /* cleanup */
-
-    const dragging = document.querySelector(".dragging");
-
-    if(dragging){
-        dragging.classList.remove("dragging");
-    }
-
-    if(ghost){
-        ghost.remove();
-        ghost=null;
-    }
-
-    touchDraggingID = null;
-
-});
-
-userAvatar.onclick = (e) => {
-
-    // prevent click from triggering document click listener
-    e.stopPropagation();
-
-    userMenu.style.display =
-        userMenu.style.display === "block"
-        ? "none"
-        : "block";
-
-};
-
-document.addEventListener("click",(e)=>{
-
-if(!userAvatar.contains(e.target) && !userMenu.contains(e.target)){
-    userMenu.style.display="none";
-}
-
-});
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js')
-    .then(() => console.log("Service Worker Registered"))
-    .catch(err => console.log("SW Error", err));
-}
-    
-</script>
+<script src="./app.js"></script>
 
 </body>
 </html>

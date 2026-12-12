@@ -12,15 +12,19 @@ Track daily spending in rupees and see how much you owe or have lent to each per
 
 ## How the totals work
 
-Choose an entry type when recording a transaction. Daily and monthly totals measure money going out, including money lent to others.
+Personal expenses and cash outflow are shown separately for each day, month, and the full history.
 
-| Entry type | Sample transaction | Included in daily and monthly totals? |
+| Entry type | Effect on cash | Effect on outstanding balances |
 | --- | --- | --- |
-| Normal Expense | Rs 350 for lunch | Yes |
-| Loaned | Rs 500 lent to Ali | Yes |
-| Debt | Rs 200 borrowed from Sara | No |
+| Expense | Outflow and personal spending | None |
+| Income | Inflow | None |
+| Money lent | Outflow | Increases outstanding loans |
+| Money borrowed | Lender pays on your behalf | Increases outstanding debt |
+| Repayment received | Inflow | Reduces outstanding loans for that person |
+| Repayment made | Outflow | Reduces outstanding debt for that person |
+| Wallet transfer | Moves cash between wallets | None |
 
-For this example, the daily total is **Rs 850**. The Loaned summary shows Rs 500 for Ali, and the Debt summary shows Rs 200 for Sara.
+The monthly budget shows tracked cash inflow and outflow. The remaining budget subtracts tracked outflow and untracked payments from the budget amount plus the starting balance.
 
 ## Features and implementation
 
@@ -43,7 +47,7 @@ You need Git, Python 3 and a Firebase project. No frontend build step is require
    ~~~
 
 2. Register a web app in your own Firebase project. Enable Google sign-in, add `localhost` to the authorized domains and create a Realtime Database.
-3. Restrict reads and writes under each user's expense path to the signed-in user with the matching UID. Replace `firebaseConfig` in `index.html` with your project's web configuration, including the database URL.
+3. Restrict reads and writes under each user's expense path to the signed-in user with the matching UID. Replace `firebaseConfig` in `app.js` with your project's web configuration, including the database URL.
 4. Start a local server from the repository folder.
 
    ~~~sh
