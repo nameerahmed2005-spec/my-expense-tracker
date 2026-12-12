@@ -4,6 +4,12 @@
 
 Track daily spending in rupees and see how much you owe or have lent to each person. Sign in with Google to access your entries across devices.
 
+## App preview
+
+| Daily expense · Dark mode | Money lent · Light mode |
+| --- | --- |
+| ![Expense form with amount, category and optional note](https://github.com/user-attachments/assets/bcef4e50-e26c-4bf4-aeba-0513029e539f) | ![Loan form with an additional field for the borrower's name](https://github.com/user-attachments/assets/8668de87-6eee-4848-85cf-09f6f3faeae1) |
+
 ## How the totals work
 
 Choose an entry type when recording a transaction. Daily and monthly totals measure money going out, including money lent to others.
